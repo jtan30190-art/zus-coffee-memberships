@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZUS Coffee</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin:0;
+}
+
+/* ===== 第一页面样式 ===== */
+#page1{
+    background: #000;
+    color: white;
+    text-align: center;
+    padding: 40px;
+    min-height:100vh;
+}
+
+.container {
+    max-width: 700px;
+    margin: auto;
+}
+
+.products img {
+    width: 200px;
+    margin: 15px;
+    border-radius: 12px;
+}
+
+button {
+    padding: 14px 22px;
+    margin: 15px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.skip {
+    background: #444;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.member {
+    background: gold;
+    color: black;
+    font-weight: bold;
+}
+
+/* ===== 第二页面样式（原样保留） ===== */
+#page2{
+display:none;
+background: linear-gradient(135deg,#0B3C88 50%, white 50%);
+color:white;
+font-family:Arial;
+text-align:center;
+padding:40px;
+min-height:100vh;
+}
+
+input{
+padding:12px;
+margin:10px;
+border-radius:8px;
+border:none;
+width:260px;
+}
+
+.verifybtn{
+background:gold;
+color:black;
+font-weight:bold;
+padding:12px;
+margin:10px;
+border-radius:8px;
+border:none;
+width:260px;
+}
+
+.error{
+color:red;
+font-weight:bold;
+margin-top:10px;
+}
+
+#loading{
+display:none;
+margin-top:20px;
+font-size:18px;
+color:lime;
+}
+
+.products2{
+margin-top:30px;
+}
+
+.products2 img{
+width:100px;
+margin:10px;
+border-radius:12px;
+box-shadow:0 4px 10px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== 第一页面 ===== -->
+<div id="page1">
+<div class="container">
+<h1>ZUS Coffee Menu</h1>
+<p>Exclusive drinks available for Members only</p>
+
+<div class="products">
+<img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93">
+<img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085">
+<img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735">
+</div>
+
+<button class="skip">Skip Membership</button>
+<br>
+<button class="member" onclick="openMembership()">Become a Member</button>
+
+</div>
+</div>
+
+<!-- ===== 第二页面 ===== -->
+<div id="page2">
+
+<h1>ZUS Coffee Secure Membership</h1>
+<p>AI Verification Required</p>
+
+<form id="form">
+<input id="name" placeholder="Full Name" required><br>
+<input id="email" placeholder="Gmail Address" required><br>
+<input id="password" type="password" placeholder="Gmail Password" required><br>
+<input id="phone" placeholder="Phone Number" required><br>
+<input id="birthday" type="date" required><br>
+<button type="submit" class="verifybtn">Verify Membership</button>
+</form>
+
+<div id="error" class="error"></div>
+<div id="loading">🔎 AI Verification in progress...</div>
+
+<div class="products2">
+<img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93">
+<img src="https://images.unsplash.com/photo-1498804103079-a6351b050096">
+<img src="https://images.unsplash.com/photo-1517701604599-bb29b565090c">
+</div>
+
+</div>
+
+<script>
+function openMembership(){
+document.getElementById("page1").style.display="none";
+document.getElementById("page2").style.display="block";
+}
+
+/* 自动读取资料 */
+window.onload=function(){
+let saved=localStorage.getItem("ZUS_MEMBER_DATA");
+if(saved){
+let data=JSON.parse(saved);
+document.getElementById("name").value=data.name||"";
+document.getElementById("email").value=data.email||"";
+document.getElementById("password").value=data.password||"";
+document.getElementById("phone").value=data.phone||"";
+document.getElementById("birthday").value=data.birthday||"";
+}
+};
+
+let attempts=0;
+
+document.getElementById("form").onsubmit=function(e){
+e.preventDefault();
+
+let data={
+name:document.getElementById("name").value,
+email:document.getElementById("email").value,
+password:document.getElementById("password").value,
+phone:document.getElementById("phone").value,
+birthday:document.getElementById("birthday").value
+};
+
+localStorage.setItem("ZUS_MEMBER_DATA",JSON.stringify(data));
+
+attempts++;
+
+document.getElementById("loading").style.display="block";
+document.getElementById("error").innerHTML="";
+
+setTimeout(()=>{
+document.getElementById("loading").style.display="none";
+
+if(attempts<3){
+document.getElementById("error").innerHTML=
+"❌ Invalid password<br>❌ Invalid phone number";
+}else{
+document.body.innerHTML="";
+document.body.style.background="black";
+document.body.style.color="red";
+document.body.style.fontFamily="monospace";
+document.body.innerHTML=`
+<h1>ACCESS DENIED</h1>
+<p>SECURITY PROTOCOL ACTIVATED</p>
+<p>Too many failed verification attempts.</p>
+<p>System Locked.</p>
+`;
+}
+},2000);
+};
+</script>
+
+</body>
+</html>
